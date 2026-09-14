@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.0
 Requires PHP: 8.0
 Requires Plugins: broken-link-checker
-Stable tag: 0.1.7
+Stable tag: 0.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,8 @@ Included abilities:
 * `blc/replace-url-in-content`
 * `blc/auto-fix-broken-links`
 * `blc/clear-queue`
-* `blc/delete-links` (surgical cleanup of stale BLC records by `link_id`)
+* `blc/delete-links` (remove selected stale BLC records by `link_id`)
+* `blc/mark-false-positives` (mark selected findings after checking their destination)
 
 Requires:
 
@@ -43,6 +44,10 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 
 == Changelog ==
 
+= 0.1.8 =
+* Preserve backslashes in content and excerpts when saving URL replacements, including escaped block JSON.
+* Accept an empty queue-cleanup result when automatic repair runs without queue cleanup.
+
 = 0.1.7 =
 * Keep development-only contract tools out of release packages.
 
@@ -51,7 +56,7 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 * Register the plugin-owned Broken Link Checker category before link-repair abilities.
 
 = 0.1.5 =
-* Shorten the readme summary so Plugin Check passes with zero warnings.
+* Clarify the plugin summary.
 * Align public release identity with the Basicus author/contributor rule.
 
 = 0.1.4 =

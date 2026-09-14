@@ -1,92 +1,74 @@
 # MCP Abilities - Broken Link Checker
 
-Broken Link Checker (BLC) abilities for MCP. List broken links, replace URLs in content, auto-fix redirected links, and clear the BLC local queue.
+Find the page behind a broken-link report, inspect a proposed destination, and preview the content affected by a URL replacement through your MCP client. This add-on works with Broken Link Checker's local WordPress data.
 
-[![Stable download](https://img.shields.io/badge/download-stable%20ZIP-1e73be.svg)](https://downloads.devenia.com/mcp-abilities-blc.zip)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0)
-[![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org)
-[![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://php.net)
+[![Release](https://img.shields.io/badge/source-0.1.8-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
+[![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
+
+**Source version:** 0.1.8 (not yet released)
+
+**Current stable download:** 0.1.7
 
 **Tested up to:** 7.0
-**Stable tag:** 0.1.7
+
 **License:** GPLv2 or later
-**License URI:** https://www.gnu.org/licenses/gpl-2.0.html
+
 **Tags:** mcp, ai, broken links, seo
+
+The current stable download can remove backslashes when saving URL replacements, including escapes inside block data. Use it for inspection and dry runs; use the normal WordPress editor for content changes until the corrected release is available. Version 0.1.8 fixes this write behaviour in the source.
 
 ## What It Does
 
-Broken Link Checker (BLC) abilities for MCP. List broken links, replace URLs in content, auto-fix redirected links, and clear the BLC local queue.
+- Lists recorded broken links, available source references and suggested redirect targets.
+- Previews or replaces literal URL text in post content and excerpts, filtered by post type and status.
+- Uses recorded redirect targets to prepare or apply several replacements.
+- Reads notification settings and adds an explicitly selected recipient.
+- Separately clears local queue data, deletes selected stale records, or marks selected findings as false positives.
 
-This plugin is part of the MCP abilities ecosystem. It gives an MCP-capable agent a focused, authenticated way to work with Broken Link Checker work inside WordPress through MCP.
-
-**Example:** "Handle this WordPress maintenance task directly." - The agent can inspect the site, call the relevant ability, and return the result without making the human click through wp-admin for every step.
+A shorter report is not proof that a visitor can follow the right link. The add-on does not run a new scan or decide whether a replacement page fulfils the original link's purpose.
 
 ## The Real Workflow
 
-In practice, the human should not have to memorize every ability name.
-
-The normal pattern is:
-
-1. install the base MCP stack
-2. install only the add-ons the site actually needs
-3. let the agent discover the available abilities
-4. give the agent a clear task with boundaries
-5. verify the result in WordPress
-
-The human's job is mostly to describe the goal.
-The agent's job is to figure out the mechanics.
+1. Identify the exact WordPress site and list its recorded findings.
+2. Read the source page. A sizing-chart link should lead to the correct chart, not merely a working shop homepage.
+3. Verify the destination and preview replacements with `dry_run: true`.
+4. Review all affected content and excerpts, then use the appropriate write operation.
+5. Read each update result for errors. Open the saved pages and follow the links.
+6. Let Broken Link Checker check again. Remove stale findings only after the content is correct.
 
 ## Why This Feels Different
 
-Most WordPress automation still leaves the repetitive part to the human.
+The client can connect a recorded finding to its source and preview the scope of a replacement within WordPress. Source references help explain what needs attention; per-post results show what was changed or failed.
 
-This plugin is different because the agent can act inside the site through a narrow, authenticated ability surface:
-
-- inspect current site state before changing anything
-- run the specific action needed for the task
-- return structured results that are easy to verify
-- keep the workflow inside WordPress instead of a separate checklist
-
-That changes the experience from:
-
-- `Here is what you should do in wp-admin`
-
-to:
-
-- `Tell the agent what needs doing, and let it carry out the work`
+Redirect suggestions remain suggestions. The add-on uses stored BLC data and validates candidate URL structure; it does not independently establish that the destination is current, returns HTTP 200, or contains the correct information.
 
 ## Before vs After
 
-### Before
-
-- ask the AI what to do
-- copy the answer into WordPress by hand
-- click through wp-admin for the repetitive bits
-- postpone maintenance because the task is tedious
-
-### After
-
-- tell the agent what needs doing
-- let it inspect the relevant WordPress state
-- let it run the targeted ability
-- verify the result and move on
+| Before | With the add-on |
+| --- | --- |
+| A broken-link row has to be traced back to the content. | The client can request source references and instance counts. |
+| The reach of a replacement is unclear. | A dry run lists affected posts and replacement counts. |
+| Queue cleanup can be confused with repair. | Content replacement, queue cleanup and record deletion are separate operations. |
 
 ## Who It Is For
 
-This is a good fit for:
+WordPress maintainers and agencies using MCP who need to inspect and repair known findings from the local Broken Link Checker scanner. This is not an interface to the separate cloud scanner.
 
-- agencies managing WordPress sites with AI-assisted maintenance
-- operators who want agents to do real WordPress work instead of producing instructions
-- teams already using MCP Expose Abilities
-- sites where this WordPress area is updated often enough to deserve automation
+## Requirements
 
-It is especially useful when the manual version is repetitive enough that important maintenance gets delayed.
+- WordPress 6.9 or newer, including the built-in Abilities API.
+- PHP 8.0 or newer.
+- Broken Link Checker with local scanner data available.
+- WordPress MCP Adapter to expose the abilities to the client.
+- An authenticated WordPress account with the permissions needed for the selected operation.
+
+The core operations use WordPress and local BLC tables/options. They do not require an external repair service. The MCP client supplies the AI connection.
 
 ## Documentation
 
-Use the product page and the official dependency documentation:
-
-- [Plugin page](https://devenia.com/plugins/mcp-abilities-blc/)
+- [Product page](https://devenia.com/plugins/mcp-abilities-blc/)
 - [Stable plugin ZIP](https://downloads.devenia.com/mcp-abilities-blc.zip)
 - [WordPress Abilities API](https://developer.wordpress.org/apis/abilities-api/)
 - [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter/)
@@ -94,77 +76,88 @@ Use the product page and the official dependency documentation:
 
 ## Start Here
 
-If you are new to the stack, use this order:
+Connect the MCP Adapter on the intended site, activate this add-on and discover the available abilities. Begin with `blc/list-broken-links`. Keep the scope small enough to read every source and verify each destination.
 
-1. Use WordPress 6.9 or newer so the **WordPress Abilities API** is available.
-2. Install and activate **Broken Link Checker**.
-3. Install and activate **WordPress MCP Adapter**.
-4. Install and activate **MCP Abilities - Broken Link Checker**.
-5. Confirm the new abilities appear in discovery.
-6. Give the agent one clear link inspection or repair task.
+## Public Abilities
 
-If you skip base-stack verification and start with add-ons immediately, troubleshooting gets harder than it needs to be.
+| Ability | Behaviour |
+| --- | --- |
+| `blc/list-tables` | Reports available local BLC tables. |
+| `blc/list-broken-links` | Lists stored broken-link findings with optional source references. |
+| `blc/get-notification-settings` | Reads supported BLC notification settings. |
+| `blc/add-notification-recipient` | Adds an email recipient to supported settings; can preview and optionally enable a schedule. |
+| `blc/replace-url-in-content` | Replaces literal URL text in selected post content and excerpts, or previews the affected posts. |
+| `blc/auto-fix-broken-links` | Applies or previews replacements from recorded redirect suggestions; can also clear queues. |
+| `blc/clear-queue` | Empties detected local queue tables and optionally removes BLC transients. |
+| `blc/delete-links` | Deletes selected BLC link records and their related instances. |
+| `blc/mark-false-positives` | Marks selected link IDs as false positives and optionally dismissed. |
 
-## Abilities
+## Examples
 
-- `blc/list-tables`
-- `blc/list-broken-links`
-- `blc/get-notification-settings`
-- `blc/add-notification-recipient`
-- `blc/replace-url-in-content`
-- `blc/auto-fix-broken-links`
-- `blc/clear-queue`
-- `blc/delete-links`
+Inspect a small set and include the source references:
 
-## Notes
+```json
+{"limit":10,"offset":0,"include_instances":true}
+```
 
-The plugin is intended for authenticated MCP workflows. It does not replace editorial review: inspect the broken link, verify the replacement target, and then apply the smallest safe fix.
+Pass that object to `blc/list-broken-links`.
 
-## Changelog
+Preview a verified replacement with `blc/replace-url-in-content`:
+
+```json
+{
+  "old_url":"https://example.org/old-sizing-chart",
+  "new_url":"https://example.org/sizing-chart",
+  "post_types":["post","page"],
+  "statuses":["publish"],
+  "dry_run":true
+}
+```
+
+The current operation matches literal text, including matching portions of longer URLs. Inspect the complete affected content. It does not rewrite every storage location, such as menus or custom fields.
+
+To inspect recorded redirect mappings without saving or clearing the queues, pass `{"limit":10,"dry_run":true,"clear_queue":false}` to `blc/auto-fix-broken-links`. Check each destination independently before using it. A dry run's update counts describe proposed changes, not saved changes.
+
+## Safety and Ownership
+
+Most inspection and maintenance actions require `manage_options`. Direct content replacement requires `edit_posts` and `edit_pages`; each actual post write also checks `edit_post`. Auto-fix requires `manage_options` and `edit_posts`, with the same per-post write check.
+
+Review per-post errors even when the enclosing response reports success. Replacements can affect several posts. Queue cleanup is broader than one repaired link and does not change page content. Deleting a BLC row removes a record, not the link from its source. A false-positive flag is appropriate only after checking the actual destination.
+
+Adding a notification recipient changes who may receive email from BLC. Obtain approval for the exact recipient before changing those settings.
+
+## Installation
+
+1. Use a supported WordPress and PHP version.
+2. Install Broken Link Checker and make its local scanner data available.
+3. Install WordPress MCP Adapter and configure the authenticated client connection.
+4. Install this add-on from the [stable ZIP](https://downloads.devenia.com/mcp-abilities-blc.zip).
+5. Discover the abilities and begin with a read-only inspection.
+
+## Recent Changes
+
+### 0.1.8 — not yet released
+
+- Preserve backslashes in content and excerpts when saving URL replacements through WordPress, including escaped block JSON.
+- Accept a null queue-cleanup result when automatic repair runs without queue cleanup.
+- Document all nine abilities and the difference between link repair and report maintenance.
 
 ### 0.1.7
 
-- Keep development-only contract tools out of release packages.
+- Exclude development files from the installable package.
 
 ### 0.1.6
 
-- Register the plugin-owned Broken Link Checker category before link-repair abilities.
-
-### 0.1.5
-
-- Shorten the readme summary so Plugin Check passes with zero warnings.
-- Align public release identity with the Basicus author/contributor rule.
-
-### 0.1.4
-
-- Documentation aligned with the public plugin README standard.
+- Register the Broken Link Checker ability category before the abilities.
 
 ## Contributing
 
-PRs welcome. Keep changes focused on the plugin's WordPress ability surface and preserve authenticated, explicit workflows.
+Keep changes focused on the public ability behaviour. Include an example that demonstrates the problem and a check of the resulting WordPress operation.
 
-## License
+## License and Author
 
-GPL-2.0+
-
-## Author
-
-[basicus](https://profiles.wordpress.org/basicus/)
+GPLv2 or later. By [basicus](https://profiles.wordpress.org/basicus/).
 
 ## Links
 
-- [Plugin Page](https://devenia.com/plugins/mcp-expose-abilities/#add-ons)
-- [MCP Expose Abilities](https://devenia.com/plugins/mcp-expose-abilities/)
-- [GitHub Releases](https://github.com/bjornfix/mcp-abilities-blc/releases)
-
-## Star and Share
-
-If this plugin saves you time or makes WordPress maintenance easier to verify, please:
-
-- star the repo
-- share it with people running WordPress sites
-- point them to the main plugin page so they can see what the ecosystem can actually do
-
-Why do it?
-
-Because agent-friendly open WordPress tooling helps more of the boring but important work get done.
+[Product page](https://devenia.com/plugins/mcp-abilities-blc/) · [Download](https://downloads.devenia.com/mcp-abilities-blc.zip) · [WordPress post updates](https://developer.wordpress.org/reference/functions/wp_update_post/)

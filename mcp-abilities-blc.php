@@ -3,7 +3,7 @@
  * Plugin Name: MCP Abilities - Broken Link Checker
  * Plugin URI: https://devenia.com
  * Description: Broken Link Checker abilities for MCP: inspect links, repair URLs, auto-fix redirects, and clear the local queue.
- * Version: 0.1.7
+ * Version: 0.1.8
  * Author: basicus
  * Author URI: https://profiles.wordpress.org/basicus/
  * License: GPL-2.0+
@@ -510,10 +510,12 @@ function mcp_blc_replace_url_in_content( string $old_url, string $new_url, array
 			}
 
 			$result = wp_update_post(
-				array(
-					'ID'           => $post_id,
-					'post_content' => $new_content,
-					'post_excerpt' => $new_excerpt,
+				wp_slash(
+					array(
+						'ID'           => $post_id,
+						'post_content' => $new_content,
+						'post_excerpt' => $new_excerpt,
+					)
 				),
 				true
 			);
@@ -1397,7 +1399,7 @@ function mcp_register_blc_abilities(): void {
 					'mappings_applied'   => array( 'type' => 'integer' ),
 					'updated_posts'      => array( 'type' => 'integer' ),
 					'unresolved_count'   => array( 'type' => 'integer' ),
-					'queue_cleanup'      => array( 'type' => 'object' ),
+					'queue_cleanup'      => array( 'type' => array( 'object', 'null' ) ),
 					'details'            => array( 'type' => 'array' ),
 				),
 			),
