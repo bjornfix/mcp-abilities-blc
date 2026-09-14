@@ -2,22 +2,18 @@
 
 Find the page behind a broken-link report, inspect a proposed destination, and preview the content affected by a URL replacement through your MCP client. This add-on works with Broken Link Checker's local WordPress data.
 
-[![Release](https://img.shields.io/badge/source-0.1.8-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
+[![Release](https://img.shields.io/badge/version-0.1.9-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 
-**Source version:** 0.1.8 (not yet released)
+**Stable tag:** 0.1.9
 
-**Current stable download:** 0.1.7
-
-**Tested up to:** 7.0
+**Tested up to:** 7.1 (WordPress 7.1 release candidate)
 
 **License:** GPLv2 or later
 
 **Tags:** mcp, ai, broken links, seo
-
-The current stable download can remove backslashes when saving URL replacements, including escapes inside block data. Use it for inspection and dry runs; use the normal WordPress editor for content changes until the corrected release is available. Version 0.1.8 fixes this write behaviour in the source.
 
 ## What It Does
 
@@ -136,7 +132,7 @@ Adding a notification recipient changes who may receive email from BLC. Obtain a
 
 ## Recent Changes
 
-### 0.1.8 — not yet released
+### 0.1.9
 
 - Preserve backslashes in content and excerpts when saving URL replacements through WordPress, including escaped block JSON.
 - Accept a null queue-cleanup result when automatic repair runs without queue cleanup.

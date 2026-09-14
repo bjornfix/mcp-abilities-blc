@@ -2,10 +2,10 @@
 Contributors: basicus
 Tags: mcp, ai, broken links, seo
 Requires at least: 6.9
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: broken-link-checker
-Stable tag: 0.1.8
+Stable tag: 0.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,7 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 
 == Changelog ==
 
-= 0.1.8 =
+= 0.1.9 =
 * Preserve backslashes in content and excerpts when saving URL replacements, including escaped block JSON.
 * Accept an empty queue-cleanup result when automatic repair runs without queue cleanup.
 
