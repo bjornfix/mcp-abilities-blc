@@ -3,7 +3,7 @@
  * Plugin Name: MCP Abilities - Broken Link Checker
  * Plugin URI: https://devenia.com
  * Description: Broken Link Checker abilities for MCP: inspect links, repair URLs, auto-fix redirects, and clear the local queue.
- * Version: 0.1.9
+ * Version: 0.1.10
  * Author: basicus
  * Author URI: https://profiles.wordpress.org/basicus/
  * License: GPL-2.0+
@@ -20,6 +20,9 @@ declare( strict_types=1 );
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/includes/devenia-updater-notice.php';
+mcp_abilities_blc_Updater_Notice::register( __FILE__ );
 
 /**
  * Check if Abilities API is available.

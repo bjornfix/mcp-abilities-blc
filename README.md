@@ -2,12 +2,12 @@
 
 Find the page behind a broken-link report, inspect a proposed destination, and preview the content affected by a URL replacement through your MCP client. This add-on works with Broken Link Checker's local WordPress data.
 
-[![Release](https://img.shields.io/badge/version-0.1.9-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
+[![Release](https://img.shields.io/badge/version-0.1.10-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 
-**Stable tag:** 0.1.9
+**Stable tag:** 0.1.10
 
 **Tested up to:** 7.1 (WordPress 7.1 release candidate)
 
@@ -124,6 +124,9 @@ Adding a notification recipient changes who may receive email from BLC. Obtain a
 
 ## Installation
 
+
+For update notifications in WordPress, install [Devenia MCP Updater](https://downloads.devenia.com/devenia-mcp-updater.zip). The updater is optional. You choose which plugins update automatically through WordPress.
+
 1. Use a supported WordPress and PHP version.
 2. Install Broken Link Checker and make its local scanner data available.
 3. Install WordPress MCP Adapter and configure the authenticated client connection.
@@ -131,6 +134,11 @@ Adding a notification recipient changes who may receive email from BLC. Obtain a
 5. Discover the abilities and begin with a read-only inspection.
 
 ## Recent Changes
+
+
+### 0.1.10
+
+Add one dismissible Plugins-screen reminder when Devenia MCP Updater is missing or inactive, with persistent install or activate links. Automatic updates remain your choice in WordPress.
 
 ### 0.1.9
 

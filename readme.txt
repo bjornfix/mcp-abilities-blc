@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: broken-link-checker
-Stable tag: 0.1.9
+Stable tag: 0.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,12 +37,17 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 
 == Installation ==
 
+For update notifications in WordPress, install [Devenia MCP Updater](https://downloads.devenia.com/devenia-mcp-updater.zip). The updater is optional. You choose which plugins update automatically through WordPress.
+
 1. Use WordPress 6.9 or newer so the Abilities API is available.
 2. Install and activate MCP Adapter.
 3. Install and activate Broken Link Checker.
 4. Install and activate this plugin.
 
 == Changelog ==
+
+= 0.1.10 =
+* Add one dismissible Plugins-screen reminder when Devenia MCP Updater is missing or inactive, with persistent install or activate links. Automatic updates remain your choice in WordPress.
 
 = 0.1.9 =
 * Preserve backslashes in content and excerpts when saving URL replacements, including escaped block JSON.
