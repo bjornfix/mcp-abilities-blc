@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: MCP Abilities - Broken Link Checker
- * Plugin URI: https://devenia.com
+ * Plugin URI: https://devenia.com/plugins/mcp-abilities-blc/
  * Description: Broken Link Checker abilities for MCP: inspect links, repair URLs, auto-fix redirects, and clear the local queue.
- * Version: 0.1.10
+ * Version: 0.1.11
  * Author: basicus
  * Author URI: https://profiles.wordpress.org/basicus/
  * License: GPL-2.0+
@@ -1058,6 +1058,69 @@ function mcp_blc_add_notification_recipient_internal( string $email, bool $dry_r
 }
 
 /**
+ * Edit only the Divi click destinations recognized by the local scanner.
+ *
+ * @param array $input Validated ability input.
+ * @return array|WP_Error
+ */
+function mcp_blc_edit_divi_link( array $input ) {
+	$post = get_post( $input['post_id'] );
+	if ( ! $post || wp_is_post_revision( $post ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+		return new WP_Error( 'blc_invalid_post', 'Select an editable post or page.' );
+	}
+
+	$parser = class_exists( 'blcParserHelper' ) ? blcParserHelper::get_parser( 'divi' ) : null;
+	if ( ! is_callable( array( $parser, 'edit' ) ) || ! is_callable( array( $parser, 'unlink' ) ) ) {
+		return new WP_Error( 'blc_no_divi_parser', 'The local Broken Link Checker Divi parser is unavailable.' );
+	}
+
+	$old = trim( $input['old_url'] );
+	if ( '' === $old ) {
+		return new WP_Error( 'blc_invalid_source', 'Provide the existing Divi link destination.' );
+	}
+	if ( 'unlink' === $input['action'] ) {
+		if ( isset( $input['new_url'] ) ) {
+			return new WP_Error( 'blc_unlink_destination', 'Omit new_url when unlinking.' );
+		}
+		$content = $parser->unlink( $post->post_content, $old, $old );
+	} else {
+		$new   = trim( $input['new_url'] ?? '' );
+		$parts = wp_parse_url( $new );
+		if ( empty( $parts['host'] ) || ! in_array( $parts['scheme'] ?? '', array( 'http', 'https' ), true ) || sanitize_url( $new ) !== $new ) {
+			return new WP_Error( 'blc_invalid_destination', 'Provide a valid HTTP or HTTPS destination.' );
+		}
+		if ( $old === $new ) {
+			$content = $post->post_content;
+		} else {
+			$edit    = $parser->edit( $post->post_content, $new, $old, $old );
+			$content = is_array( $edit ) ? ( $edit['content'] ?? null ) : null;
+		}
+	}
+	if ( ! is_string( $content ) || ( '' === $content && '' !== $post->post_content ) ) {
+		return new WP_Error( 'blc_divi_edit_failed', 'Broken Link Checker could not edit the Divi link.' );
+	}
+
+	$changed = $content !== $post->post_content;
+	$dry_run = $input['dry_run'] ?? true;
+	if ( $changed && ! $dry_run ) {
+		$saved = wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_content' => $content ) ), true );
+		if ( is_wp_error( $saved ) ) {
+			return $saved;
+		}
+		if ( $post->ID !== $saved || get_post_field( 'post_content', $saved, 'raw' ) !== $content ) {
+			return new WP_Error( 'blc_divi_save_mismatch', 'The saved post differs from the requested Divi edit. Check the post before retrying.' );
+		}
+	}
+
+	return array(
+		'post_id' => $post->ID,
+		'dry_run' => $dry_run,
+		'changed' => $changed,
+		'updated' => $changed && ! $dry_run,
+	);
+}
+
+/**
  * Register BLC abilities.
  */
 function mcp_register_blc_ability_categories(): void {
@@ -1361,6 +1424,43 @@ function mcp_register_blc_abilities(): void {
 					'destructive' => false,
 					'idempotent'  => false,
 				),
+			),
+		)
+	);
+
+	wp_register_ability(
+		'blc/edit-divi-link',
+		array(
+			'label'               => 'Edit a Divi Link',
+			'description'         => 'Preview, replace or unlink all matching Divi click destinations in one post using the local Broken Link Checker parser. Set dry_run to false to save.',
+			'category'            => 'broken-link-checker',
+			'input_schema'        => array(
+				'type'                 => 'object',
+				'required'             => array( 'post_id', 'action', 'old_url' ),
+				'properties'           => array(
+					'post_id' => array( 'type' => 'integer', 'minimum' => 1 ),
+					'action'  => array( 'type' => 'string', 'enum' => array( 'replace', 'unlink' ) ),
+					'old_url' => array( 'type' => 'string', 'minLength' => 1, 'description' => 'Exact destination in the Divi module.' ),
+					'new_url' => array( 'type' => 'string', 'description' => 'HTTP or HTTPS destination for replace. Omit for unlink.' ),
+					'dry_run' => array( 'type' => 'boolean', 'default' => true ),
+				),
+				'additionalProperties' => false,
+			),
+			'output_schema'       => array(
+				'type'       => 'object',
+				'properties' => array(
+					'post_id' => array( 'type' => 'integer' ),
+					'dry_run' => array( 'type' => 'boolean' ),
+					'changed' => array( 'type' => 'boolean' ),
+					'updated' => array( 'type' => 'boolean' ),
+				),
+			),
+			'execute_callback'    => 'mcp_blc_edit_divi_link',
+			'permission_callback' => static function (): bool {
+				return current_user_can( 'edit_posts' ) && current_user_can( 'edit_pages' );
+			},
+			'meta'                => array(
+				'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => true ),
 			),
 		)
 	);

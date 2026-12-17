@@ -2,10 +2,10 @@
 Contributors: basicus
 Tags: mcp, ai, broken links, seo
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Requires Plugins: broken-link-checker
-Stable tag: 0.1.10
+Stable tag: 0.1.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,7 @@ Included abilities:
 * `blc/get-notification-settings`
 * `blc/add-notification-recipient`
 * `blc/replace-url-in-content`
+* `blc/edit-divi-link` (preview, replace or unlink matching click destinations in one post with the local Divi parser in Broken Link Checker 2.4.15.2 or later)
 * `blc/auto-fix-broken-links`
 * `blc/clear-queue`
 * `blc/delete-links` (remove selected stale BLC records by `link_id`)
@@ -45,6 +46,9 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 4. Install and activate this plugin.
 
 == Changelog ==
+
+= 0.1.11 =
+* Preview, change or remove Divi click destinations in one post while keeping image sources, ordinary links and excerpts intact.
 
 = 0.1.10 =
 * Add one dismissible Plugins-screen reminder when Devenia MCP Updater is missing or inactive, with persistent install or activate links. Automatic updates remain your choice in WordPress.

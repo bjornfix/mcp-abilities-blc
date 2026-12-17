@@ -2,14 +2,14 @@
 
 Find the page behind a broken-link report, inspect a proposed destination, and preview the content affected by a URL replacement through your MCP client. This add-on works with Broken Link Checker's local WordPress data.
 
-[![Release](https://img.shields.io/badge/version-0.1.10-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
-[![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
+[![Release](https://img.shields.io/badge/version-0.1.11-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://spdx.org/licenses/GPL-2.0-or-later.html)
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 
-**Stable tag:** 0.1.10
+**Stable tag:** 0.1.11
 
-**Tested up to:** 7.1 (WordPress 7.1 release candidate)
+**Tested up to:** 7.2
 
 **License:** GPLv2 or later
 
@@ -18,6 +18,7 @@ Find the page behind a broken-link report, inspect a proposed destination, and p
 ## What It Does
 
 - Lists recorded broken links, available source references and suggested redirect targets.
+- Changes or removes a Divi click destination in one post while keeping the image file and other links intact.
 - Previews or replaces literal URL text in post content and excerpts, filtered by post type and status.
 - Uses recorded redirect targets to prepare or apply several replacements.
 - Reads notification settings and adds an explicitly selected recipient.
@@ -83,6 +84,7 @@ Connect the MCP Adapter on the intended site, activate this add-on and discover 
 | `blc/get-notification-settings` | Reads supported BLC notification settings. |
 | `blc/add-notification-recipient` | Adds an email recipient to supported settings; can preview and optionally enable a schedule. |
 | `blc/replace-url-in-content` | Replaces literal URL text in selected post content and excerpts, or previews the affected posts. |
+| `blc/edit-divi-link` | Previews, replaces or removes matching Divi click destinations in one post using Broken Link Checker's local parser. |
 | `blc/auto-fix-broken-links` | Applies or previews replacements from recorded redirect suggestions; can also clear queues. |
 | `blc/clear-queue` | Empties detected local queue tables and optionally removes BLC transients. |
 | `blc/delete-links` | Deletes selected BLC link records and their related instances. |
@@ -110,13 +112,23 @@ Preview a verified replacement with `blc/replace-url-in-content`:
 }
 ```
 
-The current operation matches literal text, including matching portions of longer URLs. Inspect the complete affected content. It does not rewrite every storage location, such as menus or custom fields.
+This operation matches literal text, including matching portions of longer URLs. Inspect the complete affected content. It does not rewrite every storage location, such as menus or custom fields.
+
+To change only the click destination in Divi, use `blc/edit-divi-link` with the local parser in Broken Link Checker 2.4.15.2 or later. It handles Image, Button and Post Title shortcodes and supported Divi 5 Image blocks. For example, preview a change in post 42:
+
+```json
+{"post_id":42,"action":"replace","old_url":"https://example.org/guide","new_url":"https://example.org/help"}
+```
+
+Use the exact destination stored in the module. For a replacement, supply a full HTTP or HTTPS URL. To remove the click destination, set `action` to `unlink` and omit `new_url`. All matching Divi destinations in that post change together. The operation leaves the excerpt and ordinary HTML links alone.
+
+The default preview returns `changed: true` if the post would change. Set `dry_run` to `false` to save. Only a verified write returns `updated: true`. If the local parser is unavailable, the operation returns an error.
 
 To inspect recorded redirect mappings without saving or clearing the queues, pass `{"limit":10,"dry_run":true,"clear_queue":false}` to `blc/auto-fix-broken-links`. Check each destination independently before using it. A dry run's update counts describe proposed changes, not saved changes.
 
 ## Safety and Ownership
 
-Most inspection and maintenance actions require `manage_options`. Direct content replacement requires `edit_posts` and `edit_pages`; each actual post write also checks `edit_post`. Auto-fix requires `manage_options` and `edit_posts`, with the same per-post write check.
+Most inspection and maintenance actions require `manage_options`. Direct content replacement requires `edit_posts` and `edit_pages`. Each actual post write also checks `edit_post`. Divi previews and edits require all three permissions. Auto-fix requires `manage_options` and `edit_posts`, with the same per-post write check.
 
 Review per-post errors even when the enclosing response reports success. Replacements can affect several posts. Queue cleanup is broader than one repaired link and does not change page content. Deleting a BLC row removes a record, not the link from its source. A false-positive flag is appropriate only after checking the actual destination.
 
@@ -135,6 +147,9 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 
 ## Recent Changes
 
+### 0.1.11
+
+Preview, change or remove a Divi click destination in a single post without replacing the same text in image sources, regular links or excerpts.
 
 ### 0.1.10
 
