@@ -2,12 +2,12 @@
 
 Find the page behind a broken-link report, inspect a proposed destination, and preview the content affected by a URL replacement through your MCP client. This add-on works with Broken Link Checker's local WordPress data.
 
-[![Release](https://img.shields.io/badge/version-0.1.11-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
+[![Release](https://img.shields.io/badge/version-0.1.12-blue.svg)](https://devenia.com/plugins/mcp-abilities-blc/)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://spdx.org/licenses/GPL-2.0-or-later.html)
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 
-**Stable tag:** 0.1.11
+**Stable tag:** 0.1.12
 
 **Tested up to:** 7.2
 
@@ -84,11 +84,14 @@ Connect the MCP Adapter on the intended site, activate this add-on and discover 
 | `blc/get-notification-settings` | Reads supported BLC notification settings. |
 | `blc/add-notification-recipient` | Adds an email recipient to supported settings; can preview and optionally enable a schedule. |
 | `blc/replace-url-in-content` | Replaces literal URL text in selected post content and excerpts, or previews the affected posts. |
+| `blc/edit-acf-link` | Preview or replace one scanned ACF URL, including a nested Flexible Content link. Requires local BLC, settings access and permission to edit that field. |
 | `blc/edit-divi-link` | Previews, replaces or removes matching Divi click destinations in one post using Broken Link Checker's local parser. |
 | `blc/auto-fix-broken-links` | Applies or previews replacements from recorded redirect suggestions; can also clear queues. |
 | `blc/clear-queue` | Empties detected local queue tables and optionally removes BLC transients. |
 | `blc/delete-links` | Deletes selected BLC link records and their related instances. |
 | `blc/mark-false-positives` | Marks selected link IDs as false positives and optionally dismissed. |
+
+For an ACF source with `container_type` set to `acf_field` and `parser_type` set to `acf`, pass the numeric `instance_id`, numeric `container_id` as `post_id`, the exact `container_field`, the current `old_url` and the intended HTTP or HTTPS `new_url`. Review the preview, then set `dry_run` to false. Refresh the scan if the row moved. A saved replacement requests a local rescan.
 
 ## Examples
 
@@ -146,6 +149,10 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 5. Discover the abilities and begin with a read-only inspection.
 
 ## Recent Changes
+
+### 0.1.12
+
+- Preview and replace one scanned ACF link in a Flexible Content row. The local checker rescans the post while other rows keep their links.
 
 ### 0.1.11
 

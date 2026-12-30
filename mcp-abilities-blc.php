@@ -3,7 +3,7 @@
  * Plugin Name: MCP Abilities - Broken Link Checker
  * Plugin URI: https://devenia.com/plugins/mcp-abilities-blc/
  * Description: Broken Link Checker abilities for MCP: inspect links, repair URLs, auto-fix redirects, and clear the local queue.
- * Version: 0.1.11
+ * Version: 0.1.12
  * Author: basicus
  * Author URI: https://profiles.wordpress.org/basicus/
  * License: GPL-2.0+
@@ -339,7 +339,7 @@ function mcp_blc_enrich_with_instances( array $links, int $max_sources_per_link 
 	$columns      = mcp_blc_get_table_columns( $instances_table );
 	$select_cols  = array( '`link_id`' );
 
-	foreach ( array( 'container_type', 'container_id', 'parser_type', 'link_text' ) as $column ) {
+	foreach ( array( 'instance_id', 'container_type', 'container_id', 'container_field', 'parser_type', 'link_text' ) as $column ) {
 		if ( in_array( $column, $columns, true ) ) {
 			$select_cols[] = '`' . esc_sql( $column ) . '`';
 		}
@@ -370,7 +370,7 @@ function mcp_blc_enrich_with_instances( array $links, int $max_sources_per_link 
 		}
 
 		$source = array();
-		foreach ( array( 'container_type', 'container_id', 'parser_type', 'link_text' ) as $column ) {
+		foreach ( array( 'instance_id', 'container_type', 'container_id', 'container_field', 'parser_type', 'link_text' ) as $column ) {
 			if ( isset( $row[ $column ] ) ) {
 				$source[ $column ] = $row[ $column ];
 			}
@@ -1120,6 +1120,56 @@ function mcp_blc_edit_divi_link( array $input ) {
 	);
 }
 
+/** Change only the URL leaf still selected by the native local scan. */
+function mcp_blc_edit_acf_link( array $input ) {
+	if ( ! class_exists( 'blcLinkInstance' ) || ! class_exists( 'blcContainerHelper' ) || ! class_exists( 'blcParserHelper' ) ) {
+		return new WP_Error( 'blc_unavailable', 'Local Broken Link Checker is required.' );
+	}
+	$instance = new blcLinkInstance( (int) $input['instance_id'] );
+	$post_id  = (int) $input['post_id'];
+	$field    = $instance->container_field;
+	if ( 'acf_field' !== $instance->container_type || 'acf' !== $instance->parser_type || $post_id !== (int) $instance->container_id
+		|| $field !== $input['container_field'] || $instance->raw_url !== $input['old_url'] || wp_is_post_revision( $post_id )
+		|| ! current_user_can( 'edit_post_meta', $post_id, explode( '[', $field, 2 )[0] ) ) {
+		return new WP_Error( 'blc_invalid_instance', 'Select the current ACF link on an editable post.' );
+	}
+
+	$container = $instance->get_container();
+	if ( ! ( $container instanceof blcAcfMeta ) || ! $container->current_user_can_edit() || ! $instance->get_parser()
+		|| 'acf_field' !== ( $container->fields[ $field ] ?? null ) ) {
+		return new WP_Error( 'blc_invalid_field', 'The current scan does not expose this URL field.' );
+	}
+	$read = static function () use ( $container, $field ) {
+		$value = $container->get_field( $field );
+		return is_array( $value ) ? ( count( $value ) === 1 ? reset( $value ) : null ) : $value;
+	};
+	$old = $input['old_url'];
+	$new = $input['new_url'];
+	if ( $read() !== $old ) {
+		return new WP_Error( 'blc_stale_field', 'The field changed. Refresh the scan.' );
+	}
+	$parts = wp_parse_url( $new );
+	if ( empty( $parts['host'] ) || ! in_array( $parts['scheme'] ?? '', array( 'http', 'https' ), true ) || sanitize_url( $new ) !== $new ) {
+		return new WP_Error( 'blc_invalid_destination', 'Provide a valid HTTP or HTTPS destination.' );
+	}
+
+	$dry_run = $input['dry_run'] ?? true;
+	$updated = ! $dry_run && $old !== $new;
+	if ( $updated ) {
+		$result = $instance->edit( $new, $old );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( true !== $result || $read() !== $new ) {
+			return new WP_Error( 'blc_acf_write_failed', 'Could not verify the saved ACF URL.' );
+		}
+		if ( ! $container->mark_as_unsynched() ) {
+			return new WP_Error( 'blc_rescan_failed', 'URL saved. A local rescan is still required.' );
+		}
+	}
+	return array( 'post_id' => $post_id, 'dry_run' => $dry_run, 'changed' => $old !== $new, 'updated' => $updated );
+}
+
 /**
  * Register BLC abilities.
  */
@@ -1461,6 +1511,45 @@ function mcp_register_blc_abilities(): void {
 			},
 			'meta'                => array(
 				'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => true ),
+			),
+		)
+	);
+
+
+	wp_register_ability(
+		'blc/edit-acf-link',
+		array(
+			'label'               => 'Edit a Scanned ACF URL',
+			'description'         => 'Replace one scanned ACF URL using the source from blc/list-broken-links. Preview by default. Save with dry_run false and wait for the local rescan.',
+			'category'            => 'broken-link-checker',
+			'input_schema'        => array(
+				'type'                 => 'object',
+				'required'             => array( 'post_id', 'instance_id', 'container_field', 'old_url', 'new_url' ),
+				'properties'           => array(
+					'post_id' => array( 'type' => 'integer', 'minimum' => 1 ),
+					'instance_id'     => array( 'type' => 'integer', 'minimum' => 1 ),
+					'container_field' => array( 'type' => 'string', 'minLength' => 1 ),
+					'old_url'         => array( 'type' => 'string', 'minLength' => 1 ),
+					'new_url'         => array( 'type' => 'string', 'minLength' => 1 ),
+					'dry_run' => array( 'type' => 'boolean', 'default' => true ),
+				),
+				'additionalProperties' => false,
+			),
+			'output_schema'       => array(
+				'type'       => 'object',
+				'properties' => array(
+					'post_id' => array( 'type' => 'integer' ),
+					'dry_run' => array( 'type' => 'boolean' ),
+					'changed' => array( 'type' => 'boolean' ),
+					'updated' => array( 'type' => 'boolean' ),
+				),
+			),
+			'execute_callback'    => 'mcp_blc_edit_acf_link',
+			'permission_callback' => static function (): bool {
+				return current_user_can( 'manage_options' );
+			},
+			'meta'                => array(
+				'annotations' => array( 'readonly' => false, 'destructive' => true, 'idempotent' => false ),
 			),
 		)
 	);

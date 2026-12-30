@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
 Requires Plugins: broken-link-checker
-Stable tag: 0.1.11
+Stable tag: 0.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,7 @@ Included abilities:
 * `blc/get-notification-settings`
 * `blc/add-notification-recipient`
 * `blc/replace-url-in-content`
+* `blc/edit-acf-link` (preview or replace one scanned ACF URL with local Broken Link Checker 2.4.15.3 or later)
 * `blc/edit-divi-link` (preview, replace or unlink matching click destinations in one post with the local Divi parser in Broken Link Checker 2.4.15.2 or later)
 * `blc/auto-fix-broken-links`
 * `blc/clear-queue`
@@ -46,6 +47,10 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 4. Install and activate this plugin.
 
 == Changelog ==
+
+= 0.1.12 =
+
+* Preview and replace one scanned ACF link in a Flexible Content row. The local checker rescans the post while other rows keep their links.
 
 = 0.1.11 =
 * Preview, change or remove Divi click destinations in one post while keeping image sources, ordinary links and excerpts intact.
